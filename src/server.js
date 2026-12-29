@@ -1,7 +1,23 @@
+require("dotenv").config();
+
 const app = require("./app");
+const pool = require("./config/db");
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await pool.query("SELECT NOW()");
+
+    console.log("Neon PostgreSQL connected!");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Database connection failed:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
