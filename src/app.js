@@ -9,7 +9,7 @@ app.use(express.json());
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "WATCHWEB API is running",
+    message: "WATCHWEB API is runningg",
   });
 });
 app.use("/api/auth", authRoutes);
