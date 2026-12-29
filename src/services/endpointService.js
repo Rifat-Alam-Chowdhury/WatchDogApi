@@ -24,7 +24,48 @@ const getUserEndpoints = async (userId) => {
 
   return result.rows;
 };
+const getEndpointById = async (endpointId, userId) => {
+  const result = await pool.query(
+    `SELECT id, name, url, method, created_at
+         FROM monitored_endpoints
+         WHERE id = $1 AND user_id = $2`,
+    [endpointId, userId],
+  );
+
+  return result.rows[0];
+};
+
+const updateEndpoint = async (endpointId, userId, endpointData) => {
+  const { name, url, method } = endpointData;
+
+  const result = await pool.query(
+    `UPDATE monitored_endpoints
+         SET
+            name = COALESCE($1, name),
+            url = COALESCE($2, url),
+            method = COALESCE($3, method)
+         WHERE id = $4 AND user_id = $5
+         RETURNING id, name, url, method, created_at`,
+    [name, url, method, endpointId, userId],
+  );
+
+  return result.rows[0];
+};
+
+const deleteEndpoint = async (endpointId, userId) => {
+  const result = await pool.query(
+    `DELETE FROM monitored_endpoints
+         WHERE id = $1 AND user_id = $2
+         RETURNING id`,
+    [endpointId, userId],
+  );
+
+  return result.rows[0];
+};
 module.exports = {
   createEndpoint,
   getUserEndpoints,
+  getEndpointById,
+  updateEndpoint,
+  deleteEndpoint,
 };

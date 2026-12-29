@@ -30,7 +30,81 @@ const getUserEndpoints = async (req, res, next) => {
     next(error);
   }
 };
+
+const getEndpointById = async (req, res, next) => {
+  try {
+    const endpoint = await endpointService.getEndpointById(
+      req.params.id,
+      req.user.id,
+    );
+
+    if (!endpoint) {
+      return res.status(404).json({
+        success: false,
+        message: "Endpoint not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      endpoint,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updateEndpoint = async (req, res, next) => {
+  try {
+    const endpoint = await endpointService.updateEndpoint(
+      req.params.id,
+      req.user.id,
+      req.body,
+    );
+
+    if (!endpoint) {
+      return res.status(404).json({
+        success: false,
+        message: "Endpoint not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Endpoint updated successfully",
+      endpoint,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deleteEndpoint = async (req, res, next) => {
+  try {
+    const endpoint = await endpointService.deleteEndpoint(
+      req.params.id,
+      req.user.id,
+    );
+
+    if (!endpoint) {
+      return res.status(404).json({
+        success: false,
+        message: "Endpoint not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Endpoint deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 module.exports = {
   createEndpoint,
   getUserEndpoints,
+  getEndpointById,
+  updateEndpoint,
+  deleteEndpoint,
 };
