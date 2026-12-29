@@ -1,5 +1,6 @@
 require("dotenv").config();
-
+require("./workers/monitoringWorker");
+const redis = require("./config/redis");
 const app = require("./app");
 const pool = require("./config/db");
 
@@ -21,3 +22,11 @@ const startServer = async () => {
 };
 
 startServer();
+
+redis.on("connect", () => {
+  console.log("Redis connected");
+});
+
+redis.on("error", (error) => {
+  console.log("Redis error:", error.message);
+});

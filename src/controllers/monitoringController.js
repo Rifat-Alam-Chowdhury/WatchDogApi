@@ -1,4 +1,5 @@
 const monitoringService = require("../services/monitoringService");
+const monitoringQueue = require("../queues/monitoringQueue");
 
 const checkEndpoint = async (req, res, next) => {
   try {
@@ -34,4 +35,38 @@ const getMonitoringHistory = async (req, res, next) => {
   }
 };
 
-module.exports = { checkEndpoint, getMonitoringHistory };
+const scheduleMonitoring = async (req, res, next) => {
+  try {
+    const endpointId = Number(req.body.endpointId);
+    const userId = Number(req.user.id);
+
+    if (!Number.isInteger(endpointId) || endpointId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid endpointId is required",
+      });
+    }
+    console.log("Scheduling:", {
+      endpointId,
+      userId,
+    });
+    const job = await monitoringQueue.add("check-endpoint", {
+      endpointId,
+      userId,
+    });
+
+    res.status(202).json({
+      success: true,
+      message: "Monitoring job scheduled",
+      jobId: job.id,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  checkEndpoint,
+  getMonitoringHistory,
+  scheduleMonitoring,
+};
