@@ -1,6 +1,6 @@
 const pool = require("../config/db");
 const bcrypt = require("bcrypt");
-
+const jwt = require("jsonwebtoken");
 const registerUser = async (userData) => {
   const { name, email, password } = userData;
 
@@ -31,7 +31,6 @@ const registerUser = async (userData) => {
 };
 
 const loginUser = async ({ email, password }) => {
-  // Find user by email
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
     email,
   ]);
@@ -44,7 +43,6 @@ const loginUser = async ({ email, password }) => {
 
   const user = result.rows[0];
 
-  // Compare password
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
@@ -53,9 +51,17 @@ const loginUser = async ({ email, password }) => {
     throw error;
   }
 
-  // Return user without password
+  const token = jwt.sign(
+    { id: user.id, email: user.email },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" },
+  );
+
   const { password: hashedPassword, ...userData } = user;
 
-  return userData;
+  return {
+    user: userData,
+    token,
+  };
 };
 module.exports = { registerUser, loginUser };
