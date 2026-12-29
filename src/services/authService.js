@@ -30,4 +30,32 @@ const registerUser = async (userData) => {
   return result.rows[0];
 };
 
-module.exports = { registerUser };
+const loginUser = async ({ email, password }) => {
+  // Find user by email
+  const result = await pool.query("SELECT * FROM users WHERE email = $1", [
+    email,
+  ]);
+
+  if (result.rows.length === 0) {
+    const error = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const user = result.rows[0];
+
+  // Compare password
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+
+  if (!isPasswordValid) {
+    const error = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  // Return user without password
+  const { password: hashedPassword, ...userData } = user;
+
+  return userData;
+};
+module.exports = { registerUser, loginUser };
