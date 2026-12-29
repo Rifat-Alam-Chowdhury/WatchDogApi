@@ -64,9 +64,55 @@ const scheduleMonitoring = async (req, res, next) => {
     next(error);
   }
 };
+const getDashboardSummary = async (req, res, next) => {
+  try {
+    const summary = await monitoringService.getDashboardSummary(req.user.id);
 
+    res.status(200).json({
+      success: true,
+      summary,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getUptimeStats = async (req, res, next) => {
+  try {
+    const stats = await monitoringService.getUptimeStats(
+      req.params.id,
+      req.user.id,
+    );
+
+    res.status(200).json({
+      success: true,
+      stats,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getResponseTimeStats = async (req, res, next) => {
+  try {
+    const stats = await monitoringService.getResponseTimeStats(
+      req.params.id,
+      req.user.id,
+    );
+
+    res.status(200).json({
+      success: true,
+      stats,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 module.exports = {
   checkEndpoint,
   getMonitoringHistory,
   scheduleMonitoring,
+  getDashboardSummary,
+  getUptimeStats,
+  getResponseTimeStats,
 };
